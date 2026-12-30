@@ -39,7 +39,7 @@
 - [x] Step 15: Add teacher page (`feat: add teacher page`)
 - [x] Step 16: Add offline support (`feat: add offline support`)
 - [x] Step 17: Record device checks (`test: record device checks`)
-- [ ] Step 18: Finish README (`docs: finish readme`)
+- [x] Step 18: Finish README (`docs: finish readme`)
 
 ## Device & Offline Checks (Step 17)
 
