@@ -13,7 +13,7 @@
 
 - [x] Step 5: Add robot run logic with tests (`feat: add robot run logic with tests`)
 - [x] Step 6: Add robot path levels (`feat: add robot path levels`)
-- [ ] Step 7: Build robot path screen (`feat: build robot path screen`)
+- [x] Step 7: Build robot path screen (`feat: build robot path screen`)
 - [ ] Step 8: Make robot path playable (`feat: make robot path playable`)
 
 **CHECKPOINT 2**
