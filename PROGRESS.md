@@ -3,7 +3,7 @@
 ## Phase 1: Foundation
 
 - [x] Step 1: Set up project (`chore: set up project`)
-- [ ] Step 2: Add home page and routes (`feat: add home page and routes`)
+- [x] Step 2: Add home page and routes (`feat: add home page and routes`)
 - [ ] Step 3: Add shared interface parts (`feat: add shared interface parts`)
 - [ ] Step 4: Add sound and saved progress (`feat: add sound and saved progress`)
 

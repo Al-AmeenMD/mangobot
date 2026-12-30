@@ -1,10 +1,21 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { FixTheRobotPage } from './pages/FixTheRobotPage';
+import { HomePage } from './pages/HomePage';
+import { PatternPartyPage } from './pages/PatternPartyPage';
+import { RobotPathPage } from './pages/RobotPathPage';
+import { TeacherPage } from './pages/TeacherPage';
+
 export function App() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-amber-50 p-6 text-center">
-      <h1 className="text-4xl font-extrabold text-amber-900">Mango Bot</h1>
-      <p className="mt-2 text-lg font-semibold text-amber-800">
-        Play and learn early coding ideas.
-      </p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/robot-path" element={<RobotPathPage />} />
+        <Route path="/pattern-party" element={<PatternPartyPage />} />
+        <Route path="/fix-the-robot" element={<FixTheRobotPage />} />
+        <Route path="/teacher" element={<TeacherPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
