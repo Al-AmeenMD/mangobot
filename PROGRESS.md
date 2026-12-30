@@ -36,7 +36,7 @@
 
 ## Phase 5: Finish
 
-- [ ] Step 15: Add teacher page (`feat: add teacher page`)
+- [x] Step 15: Add teacher page (`feat: add teacher page`)
 - [ ] Step 16: Add offline support (`feat: add offline support`)
 - [ ] Step 17: Record device checks (`test: record device checks`)
 - [ ] Step 18: Finish README (`docs: finish readme`)
