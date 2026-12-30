@@ -1,11 +1,4 @@
-import type { PatternShape } from './engine';
-
-export const SHAPE_LABELS: Record<PatternShape, string> = {
-  red: 'Red circle',
-  blue: 'Blue square',
-  star: 'Yellow star',
-  green: 'Green triangle',
-};
+import { SHAPE_LABELS, type PatternShape } from './engine';
 
 export interface PatternShapeSvgProps {
   shape: PatternShape;

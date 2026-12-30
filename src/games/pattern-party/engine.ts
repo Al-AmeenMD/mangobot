@@ -9,6 +9,13 @@ export const ALL_PATTERN_SHAPES: readonly PatternShape[] = [
   'green',
 ];
 
+export const SHAPE_LABELS: Record<PatternShape, string> = {
+  red: 'Red circle',
+  blue: 'Blue square',
+  star: 'Yellow star',
+  green: 'Green triangle',
+};
+
 export const REPEAT_UNIT_SLOTS = 4;
 export const REPEAT_MIN_TIMES = 1;
 export const REPEAT_MAX_TIMES = 5;

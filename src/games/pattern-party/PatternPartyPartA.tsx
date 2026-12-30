@@ -10,14 +10,11 @@ import { useApp } from '../../context/useApp';
 import {
   checkNextAnswer,
   fillPatternGap,
+  SHAPE_LABELS,
   type NextPatternLevel,
   type PatternShape,
 } from './engine';
-import {
-  PatternShapeSvg,
-  PatternShapeTile,
-  SHAPE_LABELS,
-} from './PatternShapeTile';
+import { PatternShapeSvg, PatternShapeTile } from './PatternShapeTile';
 
 const PLAYBACK_STEP_MS = 450;
 

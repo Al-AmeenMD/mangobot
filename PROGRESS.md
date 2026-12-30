@@ -22,7 +22,7 @@
 
 - [x] Step 9: Add pattern party logic and levels (`feat: add pattern party logic and levels`)
 - [x] Step 10: Build pattern party part A (`feat: build pattern party part A`)
-- [ ] Step 11: Build pattern party part B (`feat: build pattern party part B`)
+- [x] Step 11: Build pattern party part B (`feat: build pattern party part B`)
 
 **CHECKPOINT 3**
 

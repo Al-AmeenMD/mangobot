@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  LargeButton,
-  LevelPicker,
-  MuteButton,
-  SpeakerButton,
-} from '../components/ui';
+import { LevelPicker, MuteButton, SpeakerButton } from '../components/ui';
 import { SPEECH } from '../content/speech';
 import { useApp } from '../context/useApp';
 import { PATTERN_PARTY_LEVELS } from '../games/pattern-party/levels';
 import { PatternPartyPartA } from '../games/pattern-party/PatternPartyPartA';
+import { PatternPartyPartB } from '../games/pattern-party/PatternPartyPartB';
 import { getLevelItems } from '../lib/progress';
 
 export function PatternPartyPage() {
@@ -25,6 +21,13 @@ export function PatternPartyPage() {
     const nextLevel = PATTERN_PARTY_LEVELS.find(
       (l) => l.id === selectedLevel.id + 1,
     );
+    const handleNext = () => {
+      if (nextLevel) {
+        setSelectedLevelId(nextLevel.id);
+      } else {
+        setSelectedLevelId(null);
+      }
+    };
 
     if (selectedLevel.mode === 'next') {
       return (
@@ -33,41 +36,19 @@ export function PatternPartyPage() {
           level={selectedLevel}
           hasNextLevel={Boolean(nextLevel)}
           onBackToLevels={() => setSelectedLevelId(null)}
-          onNextLevel={() => {
-            if (nextLevel) {
-              setSelectedLevelId(nextLevel.id);
-            } else {
-              setSelectedLevelId(null);
-            }
-          }}
+          onNextLevel={handleNext}
         />
       );
     }
 
     return (
-      <main className="mx-auto flex min-h-screen max-w-4xl flex-col bg-sky-50 p-4 sm:p-6">
-        <header className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <LargeButton
-              variant="neutral"
-              onClick={() => setSelectedLevelId(null)}
-              className="px-3 text-base"
-              aria-label="Back to levels"
-            >
-              ← Levels
-            </LargeButton>
-            <h1 className="text-2xl font-extrabold text-sky-950">
-              Level {selectedLevel.id}
-            </h1>
-          </div>
-          <MuteButton muted={muted} onToggle={toggleMute} />
-        </header>
-        <div className="flex flex-1 items-center justify-center text-center">
-          <p className="text-lg font-bold text-sky-900">
-            Repeat levels coming in the next step.
-          </p>
-        </div>
-      </main>
+      <PatternPartyPartB
+        key={selectedLevel.id}
+        level={selectedLevel}
+        hasNextLevel={Boolean(nextLevel)}
+        onBackToLevels={() => setSelectedLevelId(null)}
+        onNextLevel={handleNext}
+      />
     );
   }
 
