@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Celebration,
   LargeButton,
   LevelPicker,
   MuteButton,
@@ -11,24 +12,80 @@ import { useApp } from '../context/useApp';
 import { EditablePlan } from '../games/fix-the-robot/EditablePlan';
 import {
   FIX_THE_ROBOT_LEVELS,
+  HINT_SPEECH_KEYS,
+  shouldShowHint,
   type FixTheRobotLevel,
 } from '../games/fix-the-robot/levels';
-import { parseDirections, parseGrid, RobotGrid, type Direction } from '../games/robot';
+import {
+  parseDirections,
+  parseGrid,
+  RobotGrid,
+  useRobotRunner,
+  type Direction,
+} from '../games/robot';
 import { getLevelItems } from '../lib/progress';
 
 interface FixTheRobotGameProps {
   level: FixTheRobotLevel;
+  hasNextLevel: boolean;
   onBackToLevels: () => void;
+  onNextLevel: () => void;
 }
 
-function FixTheRobotGame({ level, onBackToLevels }: FixTheRobotGameProps) {
-  const { muted, toggleMute, speak } = useApp();
+function FixTheRobotGame({
+  level,
+  hasNextLevel,
+  onBackToLevels,
+  onNextLevel,
+}: FixTheRobotGameProps) {
+  const { muted, toggleMute, speak, playTone, completeLevel } = useApp();
   const parsedGrid = useMemo(() => parseGrid(level.grid), [level.grid]);
   const initialPlan = useMemo(() => parseDirections(level.plan), [level.plan]);
 
   const [cards, setCards] = useState<Direction[]>(initialPlan);
+  const [failedRuns, setFailedRuns] = useState(0);
+
+  const hintKey = HINT_SPEECH_KEYS[level.bug];
+  const hintVisible = shouldShowHint(level.id, failedRuns);
+
+  const runner = useRobotRunner(parsedGrid, {
+    onBump: () => {
+      playTone('bump');
+    },
+    onFail: () => {
+      setFailedRuns((prev) => {
+        const nextCount = prev + 1;
+        if (nextCount === 2 && level.id >= 7) {
+          void speak(hintKey);
+        } else {
+          void speak('robot-path-try-again');
+        }
+        return nextCount;
+      });
+    },
+    onWin: () => {
+      completeLevel('fix-the-robot', level.id);
+      playTone('win');
+      void speak('fix-robot-win');
+    },
+  });
+
+  const editingDisabled = runner.isRunning || runner.hasWon;
+
+  const handlePlanChange = (nextCards: Direction[]) => {
+    if (editingDisabled) return;
+    runner.clearFeedback();
+    setCards(nextCards);
+  };
+
+  const handleGo = () => {
+    if (editingDisabled || cards.length === 0) return;
+    runner.run(cards);
+  };
 
   const handleStartAgain = () => {
+    if (runner.isRunning) return;
+    runner.reset();
     setCards(initialPlan);
   };
 
@@ -83,8 +140,8 @@ function FixTheRobotGame({ level, onBackToLevels }: FixTheRobotGameProps) {
         >
           <RobotGrid
             grid={parsedGrid}
-            robotPosition={parsedGrid.start}
-            robotMood="idle"
+            robotPosition={runner.robotPosition}
+            robotMood={runner.robotMood}
             className="h-[196px] w-[196px] sm:h-[260px] sm:w-[260px] landscape:h-[220px] landscape:w-[220px] lg:h-[320px] lg:w-[320px]"
           />
         </section>
@@ -93,12 +150,35 @@ function FixTheRobotGame({ level, onBackToLevels }: FixTheRobotGameProps) {
           aria-label="Robot plan and controls"
           className="flex w-full max-w-md flex-col gap-2"
         >
-          <EditablePlan cards={cards} onChange={setCards} />
+          {hintVisible && (
+            <div
+              role="status"
+              aria-label="Hint"
+              className="flex items-center justify-center gap-2 rounded-2xl border-2 border-amber-400 bg-amber-100 px-3 py-1.5 text-center"
+            >
+              <SpeakerButton
+                onClick={() => void speak(hintKey, { userInitiated: true })}
+                label={`Read hint: ${SPEECH[hintKey]}`}
+              />
+              <p className="text-base font-extrabold text-amber-950">
+                {SPEECH[hintKey]}
+              </p>
+            </div>
+          )}
+
+          <EditablePlan
+            cards={cards}
+            onChange={handlePlanChange}
+            disabled={editingDisabled}
+            activeCardIndex={runner.activeCardIndex}
+            bumpedCardIndex={runner.bumpedCardIndex}
+          />
 
           <div className="flex items-center gap-2">
             <LargeButton
               variant="primary"
-              disabled={cards.length === 0}
+              onClick={handleGo}
+              disabled={editingDisabled || cards.length === 0}
               className="flex-1 text-xl"
               aria-label="Go"
             >
@@ -109,6 +189,7 @@ function FixTheRobotGame({ level, onBackToLevels }: FixTheRobotGameProps) {
             <LargeButton
               variant="amber"
               onClick={handleStartAgain}
+              disabled={runner.isRunning}
               className="px-4 text-base"
               aria-label="Start Again"
             >
@@ -117,6 +198,14 @@ function FixTheRobotGame({ level, onBackToLevels }: FixTheRobotGameProps) {
           </div>
         </section>
       </main>
+
+      {runner.hasWon && (
+        <Celebration
+          message="Well done!"
+          hasNextLevel={hasNextLevel}
+          onNext={hasNextLevel ? onNextLevel : onBackToLevels}
+        />
+      )}
     </div>
   );
 }
@@ -131,11 +220,23 @@ export function FixTheRobotPage() {
       : null;
 
   if (selectedLevel) {
+    const nextLevel = FIX_THE_ROBOT_LEVELS.find(
+      (l) => l.id === selectedLevel.id + 1,
+    );
+
     return (
       <FixTheRobotGame
         key={selectedLevel.id}
         level={selectedLevel}
+        hasNextLevel={Boolean(nextLevel)}
         onBackToLevels={() => setSelectedLevelId(null)}
+        onNextLevel={() => {
+          if (nextLevel) {
+            setSelectedLevelId(nextLevel.id);
+          } else {
+            setSelectedLevelId(null);
+          }
+        }}
       />
     );
   }

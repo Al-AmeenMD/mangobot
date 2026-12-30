@@ -30,7 +30,7 @@
 
 - [x] Step 12: Add fix the robot levels (`feat: add fix the robot levels`)
 - [x] Step 13: Build plan editing (`feat: build plan editing`)
-- [ ] Step 14: Make fix the robot playable (`feat: make fix the robot playable`)
+- [x] Step 14: Make fix the robot playable (`feat: make fix the robot playable`)
 
 **CHECKPOINT 4**
 
