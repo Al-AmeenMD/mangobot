@@ -1,4 +1,7 @@
 import { Link } from 'react-router-dom';
+import { MuteButton, SpeakerButton } from '../components/ui';
+import { SPEECH } from '../content/speech';
+import { useApp } from '../context/useApp';
 
 function RobotPathPicture() {
   return (
@@ -154,16 +157,28 @@ const GAMES = [
 ] as const;
 
 export function HomePage() {
+  const { muted, toggleMute, speak } = useApp();
+
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-amber-50 px-4 py-6 sm:px-6">
+    <div className="flex min-h-screen flex-col justify-between bg-amber-50 px-4 py-4 sm:px-6 sm:py-6">
+      <div className="mx-auto flex w-full max-w-4xl justify-end">
+        <MuteButton muted={muted} onToggle={toggleMute} />
+      </div>
+
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center">
         <header className="mb-6 text-center">
           <h1 className="text-4xl font-extrabold tracking-tight text-amber-950 sm:text-5xl">
             Mango Bot
           </h1>
-          <p className="mt-2 text-lg font-bold text-amber-900 sm:text-xl">
-            Pick a game to play.
-          </p>
+          <div className="mt-3 flex items-center justify-center gap-3">
+            <SpeakerButton
+              onClick={() => void speak('home-welcome', { userInitiated: true })}
+              label="Read aloud: Pick a game to play."
+            />
+            <p className="text-lg font-bold text-amber-900 sm:text-xl">
+              {SPEECH['home-welcome']}
+            </p>
+          </div>
         </header>
 
         <nav
