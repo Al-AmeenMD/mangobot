@@ -38,5 +38,28 @@
 
 - [x] Step 15: Add teacher page (`feat: add teacher page`)
 - [x] Step 16: Add offline support (`feat: add offline support`)
-- [ ] Step 17: Record device checks (`test: record device checks`)
+- [x] Step 17: Record device checks (`test: record device checks`)
 - [ ] Step 18: Finish README (`docs: finish readme`)
+
+## Device & Offline Checks (Step 17)
+
+Live browser tests were skipped at user request and should be run manually before classroom release.
+
+### Automated & Static Checks Completed
+- `npm run check` passes: ESLint (0 errors, 0 warnings), strict `tsc --noEmit`, 47 Vitest tests (all 28 levels validated), production `vite build`.
+- Bundle size (production build, excluding optional recorded audio):
+  - JS: `329.87 kB` (`99.41 kB` gzip)
+  - CSS: `32.05 kB` (`6.85 kB` gzip)
+  - Fonts (bundled locally via `@fontsource/nunito`): `~49 kB` woff2
+  - Total first load is well under the 500 KB compressed target.
+- Responsive layout classes reviewed:
+  - Portrait (`360 × 640`, `820 × 1180`): stacked grid above controls, compact `196px` board on small portrait, `overflow-x: hidden`.
+  - Landscape / laptop (`640 × 360`, `1366 × 768`): `landscape:flex-row` and `lg:flex-row` place the grid beside the cards.
+- PWA build verified: `dist/sw.js`, `dist/workbox-*.js`, `dist/manifest.webmanifest`, and `dist/registerSW.js` generated with `navigateFallback: '/index.html'` and 13 precached entries.
+
+### Manual Browser Checks Still To Run
+- [ ] Play all 28 levels with taps only at `360 × 640` (verify Go button, grid, and cards fit without scrolling).
+- [ ] Check layout with no horizontal scroll at `640 × 360`, `820 × 1180`, and `1366 × 768`.
+- [ ] Complete levels using keyboard only (`Tab` and `Enter`) and confirm visible focus outlines.
+- [ ] Load the production build once online, switch to airplane mode / offline, and refresh each route (`/`, `/robot-path`, `/pattern-party`, `/fix-the-robot`, `/teacher`).
+- [ ] Verify speaker buttons, mute toggle persistence, and Teacher Guide reset confirmation in a real browser.
