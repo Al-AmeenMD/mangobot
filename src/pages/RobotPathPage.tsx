@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Celebration,
   LargeButton,
   LevelPicker,
   MuteButton,
@@ -13,6 +14,7 @@ import {
   DirectionPicker,
   parseGrid,
   RobotGrid,
+  useRobotRunner,
   type Direction,
 } from '../games/robot';
 import {
@@ -24,31 +26,69 @@ import { getLevelItems } from '../lib/progress';
 
 interface RobotPathGameProps {
   level: RobotPathLevel;
+  hasNextLevel: boolean;
   onBackToLevels: () => void;
+  onNextLevel: () => void;
 }
 
-function RobotPathGame({ level, onBackToLevels }: RobotPathGameProps) {
-  const { muted, toggleMute, speak } = useApp();
+function RobotPathGame({
+  level,
+  hasNextLevel,
+  onBackToLevels,
+  onNextLevel,
+}: RobotPathGameProps) {
+  const { muted, toggleMute, speak, playTone, completeLevel } = useApp();
   const parsedGrid = useMemo(() => parseGrid(level.grid), [level.grid]);
   const slotCount = getSlotCount(level);
 
   const [cards, setCards] = useState<Direction[]>([]);
+  const [earnedSparkle, setEarnedSparkle] = useState(false);
+
+  const runner = useRobotRunner(parsedGrid, {
+    onBump: () => {
+      playTone('bump');
+    },
+    onFail: () => {
+      void speak('robot-path-try-again');
+    },
+    onWin: (result) => {
+      const isShortest = result.steps.length === level.best;
+      setEarnedSparkle(isShortest);
+      completeLevel('robot-path', level.id, { sparkle: isShortest });
+      playTone('win');
+      void speak('robot-path-win');
+    },
+  });
+
+  const editingDisabled = runner.isRunning || runner.hasWon;
 
   const handleAddCard = (dir: Direction) => {
-    if (cards.length >= slotCount) return;
+    if (editingDisabled || cards.length >= slotCount) return;
+    runner.clearFeedback();
     setCards((prev) => [...prev, dir]);
   };
 
   const handleRemoveCard = (index: number) => {
+    if (editingDisabled) return;
+    runner.clearFeedback();
     setCards((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleUndo = () => {
+    if (editingDisabled || cards.length === 0) return;
+    runner.clearFeedback();
     setCards((prev) => prev.slice(0, -1));
   };
 
   const handleClear = () => {
+    if (editingDisabled || cards.length === 0) return;
+    runner.clearFeedback();
     setCards([]);
+  };
+
+  const handleGo = () => {
+    if (editingDisabled || cards.length === 0) return;
+    runner.run(cards);
   };
 
   return (
@@ -107,8 +147,8 @@ function RobotPathGame({ level, onBackToLevels }: RobotPathGameProps) {
         >
           <RobotGrid
             grid={parsedGrid}
-            robotPosition={parsedGrid.start}
-            robotMood="idle"
+            robotPosition={runner.robotPosition}
+            robotMood={runner.robotMood}
             className="h-[196px] w-[196px] sm:h-[260px] sm:w-[260px] landscape:h-[220px] landscape:w-[220px] lg:h-[320px] lg:w-[320px]"
           />
         </section>
@@ -132,6 +172,9 @@ function RobotPathGame({ level, onBackToLevels }: RobotPathGameProps) {
                     <DirectionCard
                       direction={card}
                       onClick={() => handleRemoveCard(index)}
+                      disabled={editingDisabled}
+                      highlighted={runner.activeCardIndex === index}
+                      bumped={runner.bumpedCardIndex === index}
                       ariaLabel={`Remove step ${index + 1}`}
                       className="w-14"
                     />
@@ -154,14 +197,15 @@ function RobotPathGame({ level, onBackToLevels }: RobotPathGameProps) {
           {/* Four arrow cards */}
           <DirectionPicker
             onPick={handleAddCard}
-            disabled={cards.length >= slotCount}
+            disabled={editingDisabled || cards.length >= slotCount}
           />
 
           {/* Action buttons: Go, Undo, Clear */}
           <div className="flex items-center gap-2">
             <LargeButton
               variant="primary"
-              disabled={cards.length === 0}
+              onClick={handleGo}
+              disabled={editingDisabled || cards.length === 0}
               className="flex-1 text-xl"
               aria-label="Go"
             >
@@ -172,7 +216,7 @@ function RobotPathGame({ level, onBackToLevels }: RobotPathGameProps) {
             <LargeButton
               variant="amber"
               onClick={handleUndo}
-              disabled={cards.length === 0}
+              disabled={editingDisabled || cards.length === 0}
               className="px-3 text-base"
               aria-label="Undo last card"
             >
@@ -183,7 +227,7 @@ function RobotPathGame({ level, onBackToLevels }: RobotPathGameProps) {
             <LargeButton
               variant="neutral"
               onClick={handleClear}
-              disabled={cards.length === 0}
+              disabled={editingDisabled || cards.length === 0}
               className="px-3 text-base"
               aria-label="Clear all cards"
             >
@@ -206,6 +250,15 @@ function RobotPathGame({ level, onBackToLevels }: RobotPathGameProps) {
           </div>
         </section>
       </main>
+
+      {runner.hasWon && (
+        <Celebration
+          message="Well done!"
+          extraSparkle={earnedSparkle}
+          hasNextLevel={hasNextLevel}
+          onNext={hasNextLevel ? onNextLevel : onBackToLevels}
+        />
+      )}
     </div>
   );
 }
@@ -220,11 +273,23 @@ export function RobotPathPage() {
       : null;
 
   if (selectedLevel) {
+    const nextLevel = ROBOT_PATH_LEVELS.find(
+      (l) => l.id === selectedLevel.id + 1,
+    );
+
     return (
       <RobotPathGame
         key={selectedLevel.id}
         level={selectedLevel}
+        hasNextLevel={Boolean(nextLevel)}
         onBackToLevels={() => setSelectedLevelId(null)}
+        onNextLevel={() => {
+          if (nextLevel) {
+            setSelectedLevelId(nextLevel.id);
+          } else {
+            setSelectedLevelId(null);
+          }
+        }}
       />
     );
   }

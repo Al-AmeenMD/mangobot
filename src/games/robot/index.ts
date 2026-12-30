@@ -25,3 +25,8 @@ export type {
 } from './engine';
 export { RobotGrid } from './RobotGrid';
 export type { RobotGridProps } from './RobotGrid';
+export { STEP_DURATION_MS, useRobotRunner } from './useRobotRunner';
+export type {
+  RobotRunnerCallbacks,
+  RobotRunnerState,
+} from './useRobotRunner';
